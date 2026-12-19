@@ -1,5 +1,3 @@
-// P365 Clara BW: 禁止"阅读中空闲待机"（会导致第一次长按被识别为短按）。
-// 深度睡眠（电源键/自动休眠）不受影响。只按符号名挂钩，不依赖结构体偏移，固件升级后通常仍有效。
 #include <stdbool.h>
 #include <stddef.h>
 #include "../libs/NickelHook/NickelHook.h"
@@ -17,7 +15,7 @@ void p365_setDeepSuspend(void *self, bool v) {
 bool p365_canSuspend(void *self) {
     if (deep)
         return orig_canSuspend(self);
-    return false; // 非深度睡眠时一律不允许待机
+    return false;
 }
 
 static int p365_init(void) {
@@ -51,8 +49,9 @@ static struct nh_hook P365Hooks[] = {
     {0},
 };
 
-NickelHook(
+__attribute__((visibility("default")))
+const struct nh NickelHook = {
     .init = &p365_init,
     .info = &P365Info,
     .hook = P365Hooks,
-)
+};
