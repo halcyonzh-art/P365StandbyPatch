@@ -1,0 +1,20 @@
+name: Build
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    name: Build P365StandbyFix
+    runs-on: ubuntu-latest
+    container: ghcr.io/pgaskin/nickeltc:1.0
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Build
+      run: make clean && make all koboroot
+
+    - name: Upload KoboRoot
+      uses: actions/upload-artifact@v4
+      with:
+        name: P365StandbyFix-KoboRoot
+        path: KoboRoot.tgz
